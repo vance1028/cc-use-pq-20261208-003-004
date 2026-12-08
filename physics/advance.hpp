@@ -1,0 +1,16 @@
+#pragma once
+
+#include "physics/mesh.hpp"
+
+namespace thermal {
+
+struct StepResult {
+    std::vector<double> temperatures;
+    unsigned iterations{};
+    double residual_watts{};
+};
+
+StepResult advance_field(const Mesh& mesh, const Loads& loads,
+                         const std::vector<double>& previous, Tick duration);
+
+}

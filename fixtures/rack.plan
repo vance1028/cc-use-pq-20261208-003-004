@@ -1,0 +1,38 @@
+# Synthetic battery tray cross-section, SI units.
+thermal-plan 1
+mesh 24 16 0.48 0.32 0.03
+step 1500
+zone pack 0 18 0 16 2.1 1.1 1650000 301 301.35
+zone case 18 24 0 16 16 12 2200000 296 311
+patch west_panel west 0 16
+patch rail east 0 16
+patch floor_pack south 0 18
+patch floor_case south 18 24
+patch roof north 0 24
+phase ramp 8000
+power pack 147000
+power case 2000
+edge west_panel insulated
+edge rail temperature 294
+edge floor_pack flux 40
+edge floor_case insulated
+edge roof convection 295 6
+end
+phase hold 19500
+power pack 93000
+power case 1000
+edge west_panel convection 291 35
+edge rail temperature 294
+edge floor_pack insulated
+edge floor_case flux -70
+edge roof convection 295 6
+end
+phase settle 22000
+power pack 0
+power case 0
+edge west_panel convection 291 35
+edge rail convection 294 18
+edge floor_pack insulated
+edge floor_case insulated
+edge roof convection 295 6
+end
