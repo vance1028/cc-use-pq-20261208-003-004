@@ -20,9 +20,11 @@ add_library(thermal
     physics/mesh.cpp
     physics/advance.cpp
     audit/ledger.cpp
+    audit/dose.cpp
     audit/report.cpp
     replay/checkpoint.cpp
-    replay/run.cpp)
+    replay/run.cpp
+    replay/dose_study.cpp)
 target_include_directories(thermal PUBLIC ${PROJECT_SOURCE_DIR})
 add_executable(thermal-replay app/main.cpp)
 target_link_libraries(thermal-replay PRIVATE thermal)
@@ -38,9 +40,18 @@ if(BUILD_TESTING)
     add_executable(replay-tests tests/replay_tests.cpp)
     target_link_libraries(replay-tests PRIVATE thermal)
     add_test(NAME replay-ledger COMMAND replay-tests)
+    add_executable(dose-tests tests/dose_tests.cpp)
+    target_link_libraries(dose-tests PRIVATE thermal)
+    add_test(NAME dose-reference COMMAND dose-tests)
     add_test(NAME cli-resume COMMAND ${CMAKE_COMMAND}
         -DPROGRAM=$<TARGET_FILE:thermal-replay>
         -DCASE=${PROJECT_SOURCE_DIR}/fixtures/rack.plan
         -DROOT=${CMAKE_CURRENT_BINARY_DIR}/cli-output
         -P ${PROJECT_SOURCE_DIR}/tests/cli.cmake)
+    add_test(NAME dose-cli-budget COMMAND ${CMAKE_COMMAND}
+        -DPROGRAM=$<TARGET_FILE:thermal-replay>
+        -DPULSE=${PROJECT_SOURCE_DIR}/fixtures/dose_pulse.plan
+        -DNOOVER=${PROJECT_SOURCE_DIR}/fixtures/dose_noover.plan
+        -DROOT=${CMAKE_CURRENT_BINARY_DIR}/dose-cli-output
+        -P ${PROJECT_SOURCE_DIR}/tools/dose_acceptance.cmake)
 endif()

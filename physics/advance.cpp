@@ -129,14 +129,16 @@ Increment solve(const IncrementSystem& system) {
 
 }
 
-StepResult advance_field(const Mesh& mesh, const Loads& loads,
-                         const std::vector<double>& previous, Tick duration) {
+StepResult advance_field_seconds(const Mesh& mesh, const Loads& loads,
+                                 const std::vector<double>& previous,
+                                 double dt_seconds) {
     if (previous.size() != mesh.capacities.size() || previous.empty() ||
         loads.source_watts.size() != previous.size() ||
-        loads.wall_laws.size() != mesh.walls.size() || duration <= 0) {
+        loads.wall_laws.size() != mesh.walls.size() ||
+        !std::isfinite(dt_seconds) || dt_seconds <= 0.0) {
         throw std::logic_error("inconsistent field, loads or step");
     }
-    IncrementSystem system(mesh, loads, previous, seconds(duration));
+    IncrementSystem system(mesh, loads, previous, dt_seconds);
     auto increment = solve(system);
     for (std::size_t i = 0; i < previous.size(); ++i) {
         increment.values[i] += previous[i];
@@ -145,6 +147,14 @@ StepResult advance_field(const Mesh& mesh, const Loads& loads,
         }
     }
     return {std::move(increment.values), increment.iterations, increment.residual};
+}
+
+StepResult advance_field(const Mesh& mesh, const Loads& loads,
+                         const std::vector<double>& previous, Tick duration) {
+    if (duration <= 0) {
+        throw std::logic_error("inconsistent field, loads or step");
+    }
+    return advance_field_seconds(mesh, loads, previous, seconds(duration));
 }
 
 }

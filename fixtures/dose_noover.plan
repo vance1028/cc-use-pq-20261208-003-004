@@ -1,0 +1,27 @@
+# Dose verification fixture: identical geometry and threshold to
+# dose_pulse.plan, but the pulse power is too small to ever reach the
+# 302 K limit (the 300 K start already cools toward a 295 K pulse
+# equilibrium and then toward the 290 K sink). Every dose rung must be
+# exactly zero and the row must confirm against any non-negative budget.
+thermal-plan 1
+mesh 1 1 1 1 1
+step 500
+zone core 0 1 0 1 500 500 1000 300 302
+patch west west 0 1
+patch east east 0 1
+patch south south 0 1
+patch north north 0 1
+phase pulse 1500
+power core 5000
+edge west temperature 290
+edge east insulated
+edge south insulated
+edge north insulated
+end
+phase cool 3000
+power core 0
+edge west temperature 290
+edge east insulated
+edge south insulated
+edge north insulated
+end

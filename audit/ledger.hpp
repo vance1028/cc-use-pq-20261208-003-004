@@ -24,6 +24,11 @@ struct ZoneSummary {
     Tick maximum_at{};
     Tick first_over{-1};
     std::uint64_t cell_ms_over{};
+    // Integrated positive temperature excess over the phase's step intervals,
+    // summed over the zone's cells. Units K*cell*s. The endpoint-linear
+    // clipped integral is accumulated once per accepted step; refinement
+    // studies live in replay/dose_study and never add to this ledger.
+    double dose_K_cell_s{};
 };
 
 struct PhaseSummary {

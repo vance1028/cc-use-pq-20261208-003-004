@@ -1,0 +1,29 @@
+# Dose verification fixture: a single cell with a short high-power pulse.
+# The west face is a fixed 290 K sink through the cell's half-width
+# (G = area*k/(dx/2) = 1*500/0.5 = 1000 W/K); the other three faces are
+# insulated. Heat capacity C = capacity*volume = 1000 J/K, so the lumped
+# time constant is C/G = 1 s and the trajectory is an analytic exponential.
+# An independent closed-form dose reference lives in tools/dose_reference.py
+# and tests/dose_tests.cpp; this file is the end-to-end CLI case.
+thermal-plan 1
+mesh 1 1 1 1 1
+step 500
+zone core 0 1 0 1 500 500 1000 300 302
+patch west west 0 1
+patch east east 0 1
+patch south south 0 1
+patch north north 0 1
+phase pulse 1500
+power core 30000
+edge west temperature 290
+edge east insulated
+edge south insulated
+edge north insulated
+end
+phase cool 3000
+power core 0
+edge west temperature 290
+edge east insulated
+edge south insulated
+edge north insulated
+end

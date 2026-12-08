@@ -77,7 +77,7 @@ void write_zone(std::ostream& out, const ZoneSummary& zone) {
     out << "zone " << tally.start << ' ' << tally.end << ' ' << tally.generated << ' '
         << tally.boundary << ' ' << tally.exchange << ' ' << zone.maximum << ' '
         << zone.hottest_cell << ' ' << zone.maximum_at << ' ' << zone.first_over << ' '
-        << zone.cell_ms_over << '\n';
+        << zone.cell_ms_over << ' ' << zone.dose_K_cell_s << '\n';
 }
 
 void read_zone(std::istream& input, ZoneSummary& zone) {
@@ -85,7 +85,7 @@ void read_zone(std::istream& input, ZoneSummary& zone) {
     require(input, "zone");
     read_values(input, tally.start, tally.end, tally.generated, tally.boundary,
         tally.exchange, zone.maximum, zone.hottest_cell, zone.maximum_at,
-        zone.first_over, zone.cell_ms_over);
+        zone.first_over, zone.cell_ms_over, zone.dose_K_cell_s);
 }
 
 PhaseSummary read_phase(std::istream& input, const Plan& plan) {

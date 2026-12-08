@@ -1,5 +1,7 @@
 #include "audit/ledger.hpp"
 
+#include "audit/dose.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -103,7 +105,24 @@ void validate_zone(const Plan& plan, const PhaseSummary& frame, std::size_t id, 
         zone.cell_ms_over > cells * static_cast<std::uint64_t>(frame.end - frame.begin)) {
         throw std::runtime_error("invalid historical temperature or exposure");
     }
+    if (!std::isfinite(zone.dose_K_cell_s) || zone.dose_K_cell_s < 0.0) {
+        throw std::runtime_error("invalid integrated over-temperature dose");
+    }
     const auto limit = plan.zones[id].limit;
+    const double span_seconds = seconds(frame.end - frame.begin);
+    const double dose_bound = static_cast<double>(cells) * span_seconds *
+                              std::max(0.0, zone.maximum - limit);
+    // Every step interval is tiled by endpoints that are all sampled, and the
+    // clipped-linear integral never exceeds dt times the largest endpoint
+    // excess, so the phase dose cannot exceed this endpoint-derived bound.
+    if (zone.dose_K_cell_s >
+        dose_bound * (1.0 + 1e-12) + 1e-9 * std::max(1.0, dose_bound)) {
+        throw std::runtime_error("integrated over-temperature dose exceeds its bound");
+    }
+    if ((zone.maximum > limit && zone.dose_K_cell_s == 0.0) ||
+        (zone.maximum <= limit && zone.dose_K_cell_s != 0.0)) {
+        throw std::runtime_error("integrated dose and over-limit samples disagree");
+    }
     if ((zone.maximum > limit) != (zone.first_over != -1) ||
         (zone.first_over != -1 && zone.first_over > zone.maximum_at) ||
         (zone.first_over == -1 && zone.cell_ms_over != 0)) {
@@ -210,6 +229,15 @@ void record_step(const Plan& plan, const Mesh& mesh, const Loads& loads, Tick en
     }
     for (std::size_t p = 0; p < phase.patch_heat.size(); ++p) {
         phase.patch_heat[p] += static_cast<double>(transfers.patches[p]);
+    }
+    // Integrate the clipped excess on this accepted interval only. Refinement
+    // trials run in a separate scratch pass and are never merged here, so a
+    // discarded or recomputed substep can never be counted twice.
+    const double dose_dt_seconds = seconds(elapsed);
+    for (std::size_t i = 0; i < field.size(); ++i) {
+        const auto id = plan.cell_zones[i];
+        phase.zones[id].dose_K_cell_s += dose_cell_integral(
+            old[i], field[i], plan.zones[id].limit, dose_dt_seconds);
     }
     sample(plan, field, end, elapsed, phase.zones);
     phase.end = end;
